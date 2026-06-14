@@ -1,4 +1,4 @@
-import { Database } from "jsr:@db/sqlite";
+import { Database } from "@db/sqlite";
 
 class DatabaseWrapper {
   db: Database;
@@ -7,29 +7,29 @@ class DatabaseWrapper {
     this.db.prepare(`
             CREATE TABLE IF NOT EXISTS messages (
               id TEXT PRIMARY KEY,
-              webhook_id TEXT
+              forwarded_id TEXT
             )
           `).run();
   }
-  save(id: string, webhookId: string) {
+  save(id: string, forwardedId: string) {
     const stmt = this.db.prepare(
-      `INSERT OR REPLACE INTO messages (id, webhook_id) VALUES (?, ?)`,
+      `INSERT OR REPLACE INTO messages (id, forwarded_id) VALUES (?, ?)`,
     );
-    stmt.run(id, webhookId);
+    stmt.run(id, forwardedId);
   }
 
   get(id: string): string | undefined {
     const stmt = this.db.prepare(
-      `SELECT webhook_id FROM messages WHERE id = ?`,
+      `SELECT forwarded_id FROM messages WHERE id = ?`,
     );
     const row = stmt.get(id) as Record<string, string>;
 
-    return row ? row.webhook_id : undefined;
+    return row ? row.forwarded_id : undefined;
   }
 
   getHookId(id: string): string | undefined {
     const stmt = this.db.prepare(
-      `SELECT id FROM messages WHERE webhook_id = ?`,
+      `SELECT id FROM messages WHERE forwarded_id = ?`,
     );
 
     const row = stmt.get(id) as Record<string, string>;
